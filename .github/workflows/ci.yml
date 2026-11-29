@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16.6
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-superuser
+          POSTGRES_DB: birkassa
+          POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale=C
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://erp_app:ci-app@127.0.0.1:5432/birkassa
+      MIGRATION_DATABASE_URL: postgresql://postgres:ci-superuser@127.0.0.1:5432/birkassa
+      WEB_ORIGIN: http://localhost:3000
+      # CI-only throwaway values for an ephemeral container (not used anywhere else)
+      JWT_ACCESS_SECRET: ci-only-jwt-secret-0123456789abcdef0123
+      PASSWORD_PEPPER: ci-only-pepper-0123456789
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Create restricted application role
+        run: |
+          PGPASSWORD=ci-superuser psql -h 127.0.0.1 -U postgres -d birkassa -v ON_ERROR_STOP=1 \
+            -c "CREATE ROLE erp_app LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD 'ci-app';"
+      - run: npm run build:packages
+      - run: npm run prisma:generate -w @birkassa/api
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test --workspaces --if-present
+      - name: E2E tests (migrates a fresh birkassa_test database)
+        run: npm run test:e2e -w @birkassa/api
+      - name: Web production build
+        run: npm run build -w @birkassa/web

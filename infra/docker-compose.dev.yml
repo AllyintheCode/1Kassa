@@ -1,0 +1,30 @@
+# Optional alternative to the embedded dev database (npm run db:start) for machines with Docker.
+# Ports are bound to 127.0.0.1 only — never expose PostgreSQL/Redis publicly.
+# Usage: docker compose -f infra/docker-compose.dev.yml --env-file .env up -d
+services:
+  postgres:
+    image: postgres:16.6
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DEV_PG_SUPERUSER_PASSWORD}
+      POSTGRES_DB: birkassa
+      POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale=C
+      ERP_APP_DB_PASSWORD: ${ERP_APP_DB_PASSWORD}
+    ports:
+      - "127.0.0.1:${DEV_PG_PORT:-54329}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init-roles.sh:/docker-entrypoint-initdb.d/10-init-roles.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d birkassa"]
+      interval: 5s
+      retries: 10
+
+  # Reserved for BullMQ jobs and distributed rate limiting (introduced with the first background jobs).
+  redis:
+    image: redis:7.4-alpine
+    ports:
+      - "127.0.0.1:6379:6379"
+
+volumes:
+  pgdata:

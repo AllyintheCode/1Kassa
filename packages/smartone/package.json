@@ -1,0 +1,13 @@
+{
+  "name": "@birkassa/smartone",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pure (no I/O) helpers for SmartOne Cashbox Fiscal API v4.1",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "jest"
+  }
+}
