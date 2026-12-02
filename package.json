@@ -15,6 +15,8 @@
   },
   "scripts": {
     "build:packages": "npm run build -w @birkassa/money -w @birkassa/smartone -w @birkassa/contracts",
+    "build": "npm run build:packages && npm run prisma:generate -w @birkassa/api && npm run build -w @birkassa/api -w @birkassa/web",
+    "neon:setup": "node scripts/neon-setup.mjs",
     "db:start": "node scripts/dev-db.mjs",
     "db:migrate": "node scripts/prisma-admin.mjs migrate deploy",
     "db:migrate:dev": "node scripts/prisma-admin.mjs migrate dev",
@@ -28,13 +30,17 @@
   "devDependencies": {
     "@types/jest": "^29.5.14",
     "@types/node": "^22.10.5",
-    "jest": "^29.7.0",
-    "ts-jest": "^29.2.5",
     "concurrently": "^9.1.2",
     "dotenv": "^16.4.7",
     "embedded-postgres": "17.5.0-beta.15",
+    "jest": "^29.7.0",
     "pg": "^8.13.1",
+    "ts-jest": "^29.2.5",
     "typescript": "^5.7.3",
     "wait-on": "^8.0.2"
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.14",
+    "@neon/env": "^2.1.17"
   }
 }

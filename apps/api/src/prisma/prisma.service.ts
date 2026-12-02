@@ -39,7 +39,8 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
                                   set_config('app.user_id', ${ctx.userId ?? ''}, true) AS u`;
         return fn(tx);
       },
-      { maxWait: 5_000, timeout: 15_000, ...options },
+      // Generous limits: a managed database (Neon) may need a cold start and adds network latency.
+      { maxWait: 15_000, timeout: 30_000, ...options },
     );
   }
 }

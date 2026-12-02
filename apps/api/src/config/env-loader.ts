@@ -14,9 +14,9 @@ export function findRoot(start: string = __dirname): string {
   return process.cwd();
 }
 
-/** Loads the root .env (with ${VAR} expansion). Values already in process.env win. */
+/** Loads the root .env (or ENV_FILE) with ${VAR} expansion. Values already in process.env win. */
 export function loadRootEnv(): void {
-  const file = path.join(findRoot(), '.env');
+  const file = path.resolve(findRoot(), process.env.ENV_FILE ?? '.env');
   if (!fs.existsSync(file)) return;
   const raw: Record<string, string> = {};
   for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {

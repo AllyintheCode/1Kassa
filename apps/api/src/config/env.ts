@@ -5,6 +5,10 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   DATABASE_URL: z.string().url(),
   API_PORT: z.coerce.number().int().positive().default(4000),
+  /** Injected by hosting providers (Render, Railway…); overrides API_PORT. */
+  PORT: z.coerce.number().int().positive().optional(),
+  /** Loopback by default; set 0.0.0.0 on a hosting provider. */
+  API_HOST: z.string().default('127.0.0.1'),
   WEB_ORIGIN: z.string().url(),
   JWT_ACCESS_SECRET: z.string().min(32, 'JWT_ACCESS_SECRET must be at least 32 characters'),
   PASSWORD_PEPPER: z.string().min(16),

@@ -10,8 +10,9 @@ async function main(): Promise<void> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, { bufferLogs: true });
   app.useLogger(app.get(Logger));
   configureApp(app);
-  await app.listen(env.API_PORT, '127.0.0.1');
-  app.get(Logger).log(`BirKassa API listening on http://127.0.0.1:${env.API_PORT}/api/v1 (docs: /api/docs)`);
+  const port = env.PORT ?? env.API_PORT;
+  await app.listen(port, env.API_HOST);
+  app.get(Logger).log(`BirKassa API listening on http://${env.API_HOST}:${port}/api/v1`);
 }
 
 void main();
